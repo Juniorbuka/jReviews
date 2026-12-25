@@ -1,0 +1,36 @@
+{
+  "name": "jevo/jreviews",
+  "description": "Modern Eloquent reviews and Wilson-score ratings for Evolution CMS (SiteContent-native, no DocLister or FormLister required)",
+  "type": "library",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/Juniorbuka/jReviews",
+  "keywords": [
+    "evolutioncms",
+    "evo",
+    "reviews",
+    "ratings",
+    "blade",
+    "eloquent",
+    "jreviews"
+  ],
+  "require": {
+    "php": "^8.3",
+    "evolution-cms/evolution": "^3.5.7"
+  },
+  "autoload": {
+    "psr-4": {
+      "Jevo\\JReviews\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Jevo\\JReviews\\JReviewsServiceProvider"
+      ]
+    }
+  },
+  "support": {
+    "issues": "https://github.com/Juniorbuka/jReviews/issues",
+    "source": "https://github.com/Juniorbuka/jReviews"
+  }
+}

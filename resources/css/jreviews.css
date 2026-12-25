@@ -1,0 +1,154 @@
+.jreviews-stars {
+    position: relative;
+    display: inline-flex;
+    line-height: 1;
+}
+.jreviews-stars__base,
+.jreviews-stars__fill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+.jreviews-stars__svg {
+    flex: none;
+    display: block;
+}
+.jreviews-stars__base {
+    color: #d1d5db;
+}
+.jreviews-stars__fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #f59e0b;
+}
+.jreviews-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+.jreviews-summary__score {
+    font-size: 1.1rem;
+}
+.jreviews-summary__count {
+    color: #6b7280;
+    font-size: 0.92rem;
+}
+.jreviews-items {
+    display: grid;
+    gap: 1rem;
+}
+.jreviews-card {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+.jreviews-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+}
+.jreviews-card__date {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+.jreviews-card__rating {
+    margin-bottom: 0.5rem;
+}
+.jreviews-card__text {
+    margin: 0;
+    line-height: 1.55;
+}
+.jreviews-card__reply {
+    margin-top: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #38adbe;
+    border-radius: 0 8px 8px 0;
+    background: #f4fbfc;
+}
+.jreviews-card__reply p {
+    margin: 0.3rem 0 0;
+}
+.jreviews-form {
+    display: grid;
+    gap: 1rem;
+}
+.jreviews-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+@media (max-width: 575.98px) {
+    .jreviews-form__row {
+        grid-template-columns: 1fr;
+    }
+}
+.jreviews-form__field label,
+.jreviews-form__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.jreviews-form__field input[type="text"],
+.jreviews-form__field input[type="email"],
+.jreviews-form__field textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+    box-sizing: border-box;
+}
+.jreviews-star-picker {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 0.2rem;
+}
+.jreviews-star-picker input {
+    display: none;
+}
+.jreviews-star-picker label {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    color: #d1d5db;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+.jreviews-star-picker label:hover,
+.jreviews-star-picker label:hover ~ label,
+.jreviews-star-picker input:checked ~ label {
+    color: #f59e0b;
+}
+.jreviews-form__status {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+}
+.jreviews-form__status.is-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+.jreviews-form__status.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+.jreviews-form__submit {
+    justify-self: start;
+    padding: 0.7rem 1.4rem;
+    border: 0;
+    border-radius: 8px;
+    background: #38adbe;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
