@@ -2,10 +2,18 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private const SYSTEM_EVENTS = [
+        'OnJReviewsCreated',
+        'OnJReviewsPublished',
+        'OnJReviewsUpdated',
+        'OnJReviewsDeleted',
+    ];
+
     public function up(): void
     {
         if (!Schema::hasTable('jreviews')) {
@@ -37,10 +45,30 @@ return new class extends Migration
                 $table->timestamp('updated_at')->nullable();
             });
         }
+
+        if (Schema::hasTable('system_eventnames')) {
+            foreach (self::SYSTEM_EVENTS as $eventName) {
+                $exists = DB::table('system_eventnames')->where('name', $eventName)->exists();
+                if (!$exists) {
+                    DB::table('system_eventnames')->insert([
+                        'name' => $eventName,
+                        'service' => 6,
+                        'groupname' => 'jReviews',
+                    ]);
+                }
+            }
+        }
     }
 
     public function down(): void
     {
+        if (Schema::hasTable('system_eventnames')) {
+            DB::table('system_eventnames')
+                ->where('groupname', 'jReviews')
+                ->whereIn('name', self::SYSTEM_EVENTS)
+                ->delete();
+        }
+
         Schema::dropIfExists('jreviews_ratings');
         Schema::dropIfExists('jreviews');
     }

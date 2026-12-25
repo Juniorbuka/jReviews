@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -111,6 +112,18 @@ class JReviewsService
 
         if ($autoPublish) {
             $this->recalculateRating($resource->id);
+        }
+
+        $payload = [
+            'review' => $review,
+            'resource' => $resource,
+            'rid' => $resource->id,
+            'summary' => $this->ratingFor($resource->id),
+        ];
+
+        $this->dispatchReviewEvent('OnJReviewsCreated', 'jreviews.created', $payload);
+        if ($autoPublish) {
+            $this->dispatchReviewEvent('OnJReviewsPublished', 'jreviews.published', $payload);
         }
 
         return $review;
@@ -256,6 +269,7 @@ class JReviewsService
     public function updateReview(Review $review, array $data): Review
     {
         $oldRid = $review->rid;
+        $wasActive = (bool) $review->active;
 
         $review->fill([
             'rid' => isset($data['rid']) ? (int) $data['rid'] : $review->rid,
@@ -277,7 +291,18 @@ class JReviewsService
             $this->recalculateRating($oldRid);
         }
 
-        return $review->fresh() ?? $review;
+        $fresh = $review->fresh() ?? $review;
+        $payload = [
+            'review' => $fresh,
+            'rid' => $fresh->rid,
+            'summary' => $this->ratingFor($fresh->rid),
+        ];
+        $this->dispatchReviewEvent('OnJReviewsUpdated', 'jreviews.updated', $payload);
+        if (!$wasActive && $fresh->active) {
+            $this->dispatchReviewEvent('OnJReviewsPublished', 'jreviews.published', $payload);
+        }
+
+        return $fresh;
     }
 
     /**
@@ -290,6 +315,16 @@ class JReviewsService
 
         $this->recalculateRating($review->rid);
 
+        $payload = [
+            'review' => $review,
+            'rid' => $review->rid,
+            'summary' => $this->ratingFor($review->rid),
+        ];
+        $this->dispatchReviewEvent('OnJReviewsUpdated', 'jreviews.updated', $payload);
+        if ($review->active) {
+            $this->dispatchReviewEvent('OnJReviewsPublished', 'jreviews.published', $payload);
+        }
+
         return $review;
     }
 
@@ -299,8 +334,15 @@ class JReviewsService
     public function deleteReview(Review $review): void
     {
         $rid = $review->rid;
+        $snapshot = clone $review;
         $review->delete();
         $this->recalculateRating($rid);
+
+        $this->dispatchReviewEvent('OnJReviewsDeleted', 'jreviews.deleted', [
+            'review' => $snapshot,
+            'rid' => $rid,
+            'summary' => $this->ratingFor($rid),
+        ]);
     }
 
     /**
@@ -540,6 +582,24 @@ class JReviewsService
             throw $e;
         } catch (\Throwable) {
             throw new HttpException(422, __('jReviews::frontend.error_captcha_failed'));
+        }
+    }
+
+    /**
+     * Dispatch both an Evolution CMS system event (for Manager plugins) and a Laravel event.
+     *
+     * @param array<string, mixed> $payload
+     */
+    protected function dispatchReviewEvent(string $evoEvent, string $laravelEvent, array $payload): void
+    {
+        Event::dispatch($laravelEvent, [$payload]);
+
+        if (function_exists('evo')) {
+            try {
+                evo()->invokeEvent($evoEvent, $payload);
+            } catch (\Throwable) {
+                // Keep review persistence resilient if an external plugin listener throws.
+            }
         }
     }
 

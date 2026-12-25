@@ -108,3 +108,17 @@ Automatically registered in the Evolution CMS Manager sidebar under **Reviews** 
 - Filter by status (**All**, **Pending moderation**, **Published**), resource ID, or search query (author, email, text, or `SiteContent` page title).
 - One-click **Publish / Unpublish**, **Edit** (including adding an **Official reply**), **Delete**, and **Bulk actions**.
 - Every status, rating, or deletion change automatically recalculates the resource's Wilson-score rating from active reviews.
+
+## Events (Telegram / Email Notifications)
+
+The migration registers 4 Evolution CMS system events in `system_eventnames` (group `jReviews`) and dispatches matching Laravel events:
+
+| Evolution CMS Event | Laravel Event | When it fires |
+|---|---|---|
+| `OnJReviewsCreated` | `jreviews.created` | Immediately after a visitor submits a new review |
+| `OnJReviewsPublished` | `jreviews.published` | When a review is published (auto-published or approved in Manager) |
+| `OnJReviewsUpdated` | `jreviews.updated` | When a review is edited or toggled in Manager |
+| `OnJReviewsDeleted` | `jreviews.deleted` | When a review is deleted in Manager |
+
+Payload passed to listeners: `review` (`Jevo\JReviews\Models\Review`), `rid` (`int`), `summary` (`array`), and `resource` (`EvolutionCMS\Models\SiteContent`, included on `OnJReviewsCreated`).
+

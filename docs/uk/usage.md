@@ -107,3 +107,17 @@ $aggregateRating = $jReviews->schemaAggregateRating($resourceId);
 - Фільтрація за статусом (**Усі**, **На модерації**, **Опубліковані**), за ID ресурсу або пошуком (автор, email, текст, заголовок `SiteContent`).
 - Публікація / приховування в один клік, редагування з можливістю додати **Офіційну відповідь**, видалення та масові дії.
 - Автоматичний перерахунок рейтингу ресурсу при будь-якій зміні та автоматичне очищення при очищенні кошика (`OnEmptyTrash`).
+
+## Події (сповіщення у Telegram / на Email)
+
+Міграція автоматично реєструє 4 системні події Evolution CMS у таблиці `system_eventnames` (група `jReviews`), а також запускаються відповідні Laravel-події:
+
+| Подія Evolution CMS | Подія Laravel | Коли спрацьовує |
+|---|---|---|
+| `OnJReviewsCreated` | `jreviews.created` | Одразу після відправки нового відгуку з фронтенду |
+| `OnJReviewsPublished` | `jreviews.published` | Коли відгук опубліковано (автоматично або модератором) |
+| `OnJReviewsUpdated` | `jreviews.updated` | Після редагування або зміни статусу в адмін-панелі |
+| `OnJReviewsDeleted` | `jreviews.deleted` | Після видалення відгуку в адмін-панелі |
+
+У слухач передаються параметри: `review` (`Jevo\JReviews\Models\Review`), `rid` (`int`), `summary` (`array`) та `resource` (`EvolutionCMS\Models\SiteContent` — для `OnJReviewsCreated`).
+
