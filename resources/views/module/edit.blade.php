@@ -1,4 +1,5 @@
 @include('jReviews::module.styles')
+@php($mgrUrl = defined('MODX_MANAGER_URL') ? MODX_MANAGER_URL : '/manager/')
 <main class="jr-admin">
     <header class="jr-heading">
         <span class="jr-heading__icon" aria-hidden="true">@svg('tabler-star', '', ['width' => 24, 'height' => 24])</span>
@@ -6,7 +7,7 @@
             <h1>{{ __('jReviews::module.edit_title', ['id' => $item->id]) }}</h1>
             <p>
                 @if ($item->resource)
-                    #{{ $item->rid }} — {{ $item->resource->pagetitle }}
+                    {{ $item->resource->pagetitle }} (#{{ $item->rid }})
                 @else
                     #{{ $item->rid }}
                 @endif
@@ -25,11 +26,18 @@
     <div class="jr-form-card">
         <form method="post" action="{{ route('jReviews.manager.update', ['review' => $item->id]) }}">
             @csrf
+            <input type="hidden" name="rid" value="{{ old('rid', $item->rid) }}">
+
             <div class="jr-field-row">
                 <div class="jr-field">
-                    <label for="jr-rid">{{ __('jReviews::module.field_resource_id') }}</label>
-                    <input type="number" id="jr-rid" name="rid" class="jr-input" style="width: 100%;" min="1"
-                           value="{{ old('rid', $item->rid) }}" required>
+                    <label>{{ __('jReviews::module.col_resource') }}</label>
+                    <div class="jr-resource-box">
+                        <a href="{{ $mgrUrl }}index.php?a=27&id={{ $item->rid }}" target="main">
+                            @svg('tabler-file-text', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
+                            <span>{{ $item->resource ? $item->resource->pagetitle : ('#' . $item->rid) }}</span>
+                        </a>
+                        <span class="jr-muted">#{{ $item->rid }}</span>
+                    </div>
                 </div>
                 <div class="jr-field">
                     <label for="jr-rate">{{ __('jReviews::module.field_rate') }}</label>

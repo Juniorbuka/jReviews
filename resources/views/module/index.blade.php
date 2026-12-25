@@ -1,4 +1,5 @@
 @include('jReviews::module.styles')
+@php($mgrUrl = defined('MODX_MANAGER_URL') ? MODX_MANAGER_URL : '/manager/')
 <main class="jr-admin">
     <header class="jr-heading">
         <span class="jr-heading__icon" aria-hidden="true">@svg('tabler-star', '', ['width' => 24, 'height' => 24])</span>
@@ -63,7 +64,7 @@
                                 <th>{{ __('jReviews::module.col_review') }}</th>
                                 <th>{{ __('jReviews::module.col_status') }}</th>
                                 <th>{{ __('jReviews::module.col_date') }}</th>
-                                <th>{{ __('jReviews::module.col_actions') }}</th>
+                                <th style="width: 120px;">{{ __('jReviews::module.col_actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -71,10 +72,13 @@
                                 <tr>
                                     <td><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="jr-row-check"></td>
                                     <td>
-                                        <strong>#{{ $item->rid }}</strong>
-                                        @if ($item->resource)
-                                            <div class="jr-muted">{{ $item->resource->pagetitle }}</div>
-                                        @endif
+                                        <a href="{{ $mgrUrl }}index.php?a=27&id={{ $item->rid }}"
+                                           target="main"
+                                           class="jr-res-link"
+                                           title="#{{ $item->rid }}">
+                                            <span>{{ $item->resource ? $item->resource->pagetitle : ('#' . $item->rid) }}</span>
+                                            <span class="jr-res-id">#{{ $item->rid }}</span>
+                                        </a>
                                     </td>
                                     <td>
                                         <strong>{{ $item->name }}</strong>
@@ -86,18 +90,26 @@
                                         <span class="jr-stars" title="{{ $item->rate }}/5" aria-label="{{ $item->rate }}/5">
                                             @for ($s = 1; $s <= 5; $s++)
                                                 @if ($s <= (int) $item->rate)
-                                                    @svg('tabler-star-filled', 'jr-star-icon', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-star-filled', 'jr-star--filled', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
                                                 @else
-                                                    @svg('tabler-star', 'jr-star-icon jr-stars__empty', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-star', 'jr-stars__empty', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
                                                 @endif
                                             @endfor
                                         </span>
                                     </td>
                                     <td>
-                                        <div class="jr-excerpt">{{ \Illuminate\Support\Str::limit($item->review, 180) }}</div>
-                                        @if (!empty($item->reply))
-                                            <span class="jr-reply-badge">{{ __('jReviews::module.has_reply') }}</span>
-                                        @endif
+                                        <div class="jr-preview" title="{{ $item->review }}">
+                                            <span class="jr-preview__icon" aria-hidden="true">
+                                                @svg('tabler-message-2', '', ['width' => 16, 'height' => 16])
+                                            </span>
+                                            <span class="jr-preview__text">{{ \Illuminate\Support\Str::limit($item->review, 24) }}</span>
+                                            @if (!empty($item->reply))
+                                                <span class="jr-preview__icon" title="{{ __('jReviews::module.has_reply') }}">
+                                                    @svg('tabler-corner-down-right', '', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
+                                                </span>
+                                            @endif
+                                            <div class="jr-tooltip" role="tooltip">{{ $item->review }}</div>
+                                        </div>
                                     </td>
                                     <td>
                                         <span class="jr-status {{ $item->active ? 'jr-status--active' : 'jr-status--pending' }}">
@@ -110,24 +122,27 @@
                                     <td>
                                         <div class="jr-actions">
                                             <a href="{{ route('jReviews.manager.edit', ['review' => $item->id]) }}"
-                                               class="jr-btn jr-btn--ghost jr-btn--sm">
-                                                @svg('tabler-edit', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
-                                                <span>{{ __('jReviews::module.btn_edit') }}</span>
+                                               class="jr-btn jr-btn--ghost jr-btn--icon"
+                                               title="{{ __('jReviews::module.btn_edit') }}"
+                                               aria-label="{{ __('jReviews::module.btn_edit') }}">
+                                                @svg('tabler-edit', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                             </a>
                                             <button type="submit" form="jr-toggle-{{ $item->id }}"
-                                                    class="jr-btn jr-btn--ghost jr-btn--sm">
+                                                    class="jr-btn jr-btn--ghost jr-btn--icon"
+                                                    title="{{ $item->active ? __('jReviews::module.btn_unpublish') : __('jReviews::module.btn_publish') }}"
+                                                    aria-label="{{ $item->active ? __('jReviews::module.btn_unpublish') : __('jReviews::module.btn_publish') }}">
                                                 @if ($item->active)
-                                                    @svg('tabler-eye-off', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-eye-off', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                                 @else
-                                                    @svg('tabler-check', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-check', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                                 @endif
-                                                <span>{{ $item->active ? __('jReviews::module.btn_unpublish') : __('jReviews::module.btn_publish') }}</span>
                                             </button>
                                             <button type="submit" form="jr-delete-{{ $item->id }}"
-                                                    class="jr-btn jr-btn--danger jr-btn--sm"
+                                                    class="jr-btn jr-btn--danger jr-btn--icon"
+                                                    title="{{ __('jReviews::module.btn_delete') }}"
+                                                    aria-label="{{ __('jReviews::module.btn_delete') }}"
                                                     onclick="return confirm(@js(__('jReviews::module.confirm_delete')))">
-                                                @svg('tabler-trash', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
-                                                <span>{{ __('jReviews::module.btn_delete') }}</span>
+                                                @svg('tabler-trash', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                             </button>
                                         </div>
                                     </td>
@@ -143,7 +158,7 @@
                         <option value="unpublish">{{ __('jReviews::module.bulk_unpublish') }}</option>
                         <option value="delete">{{ __('jReviews::module.bulk_delete') }}</option>
                     </select>
-                    <button type="submit" class="jr-btn jr-btn--ghost"
+                    <button type="submit" class="jr-btn jr-btn--primary"
                             onclick="return confirm(@js(__('jReviews::module.confirm_bulk')))">
                         {{ __('jReviews::module.bulk_apply') }}
                     </button>

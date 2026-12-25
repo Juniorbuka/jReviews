@@ -1,6 +1,9 @@
 @extends('jReviews::module.evo.layout')
 
-@php($t = static fn (string $key, array $replace = []): string => __('jReviews::module.' . $key, $replace, $uiLocale))
+@php
+    $t = static fn (string $key, array $replace = []): string => __('jReviews::module.' . $key, $replace, $uiLocale);
+    $mgrUrl = defined('MODX_MANAGER_URL') ? MODX_MANAGER_URL : '/manager/';
+@endphp
 
 @section('title', $t('title'))
 
@@ -44,7 +47,7 @@
             <input type="search" name="q" class="evo-ui-input" value="{{ $filters['q'] }}"
                    placeholder="{{ $t('search_placeholder') }}">
         </label>
-        <label style="width: 140px;">
+        <label style="width: 130px;">
             <span>{{ $t('resource_id_placeholder') }}</span>
             <input type="number" name="rid" class="evo-ui-input" min="1" value="{{ $filters['rid'] ?? '' }}"
                    placeholder="#ID">
@@ -72,7 +75,7 @@
                                 <th>{{ $t('col_review') }}</th>
                                 <th>{{ $t('col_status') }}</th>
                                 <th>{{ $t('col_date') }}</th>
-                                <th>{{ $t('col_actions') }}</th>
+                                <th style="width: 120px;">{{ $t('col_actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -80,10 +83,13 @@
                                 <tr>
                                     <td><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="jr-evo-row-check"></td>
                                     <td>
-                                        <strong>#{{ $item->rid }}</strong>
-                                        @if ($item->resource)
-                                            <div class="evo-ui-jreviews__muted">{{ $item->resource->pagetitle }}</div>
-                                        @endif
+                                        <a href="{{ $mgrUrl }}index.php?a=27&id={{ $item->rid }}"
+                                           target="main"
+                                           class="evo-ui-jreviews__res-link"
+                                           title="#{{ $item->rid }}">
+                                            <span>{{ $item->resource ? $item->resource->pagetitle : ('#' . $item->rid) }}</span>
+                                            <span class="evo-ui-jreviews__res-id">#{{ $item->rid }}</span>
+                                        </a>
                                     </td>
                                     <td>
                                         <strong>{{ $item->name }}</strong>
@@ -95,7 +101,7 @@
                                         <span class="evo-ui-jreviews__stars" title="{{ $item->rate }}/5" aria-label="{{ $item->rate }}/5">
                                             @for ($s = 1; $s <= 5; $s++)
                                                 @if ($s <= (int) $item->rate)
-                                                    @svg('tabler-star-filled', '', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-star-filled', 'evo-ui-jreviews__star--filled', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
                                                 @else
                                                     @svg('tabler-star', 'evo-ui-jreviews__stars-empty', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
                                                 @endif
@@ -103,10 +109,20 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <div class="evo-ui-jreviews__excerpt">{{ \Illuminate\Support\Str::limit($item->review, 180) }}</div>
-                                        @if (!empty($item->reply))
-                                            <span class="evo-ui-jreviews__reply-tag">{{ $t('has_reply') }}</span>
-                                        @endif
+                                        <div class="evo-ui-jreviews__preview" title="{{ $item->review }}">
+                                            <span class="evo-ui-jreviews__preview-icon" aria-hidden="true">
+                                                @svg('tabler-message-2', '', ['width' => 16, 'height' => 16])
+                                            </span>
+                                            <span class="evo-ui-jreviews__preview-text">{{ \Illuminate\Support\Str::limit($item->review, 24) }}</span>
+                                            @if (!empty($item->reply))
+                                                <span class="evo-ui-jreviews__reply-icon" title="{{ $t('has_reply') }}">
+                                                    @svg('tabler-corner-down-right', '', ['width' => 15, 'height' => 15, 'aria-hidden' => 'true'])
+                                                </span>
+                                            @endif
+                                            <div class="evo-ui-jreviews__tooltip" role="tooltip">
+                                                {{ $item->review }}
+                                            </div>
+                                        </div>
                                     </td>
                                     <td>
                                         <span class="evo-ui-jreviews__pill {{ $item->active ? 'evo-ui-jreviews__pill--active' : 'evo-ui-jreviews__pill--pending' }}">
@@ -119,24 +135,27 @@
                                     <td>
                                         <div class="evo-ui-jreviews__actions">
                                             <a href="{{ route('jReviews.manager.edit', ['review' => $item->id]) }}"
-                                               class="evo-ui-btn evo-ui-btn--sm">
-                                                @svg('tabler-edit', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
-                                                <span>{{ $t('btn_edit') }}</span>
+                                               class="evo-ui-btn evo-ui-jreviews__icon-btn"
+                                               title="{{ $t('btn_edit') }}"
+                                               aria-label="{{ $t('btn_edit') }}">
+                                                @svg('tabler-edit', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                             </a>
                                             <button type="submit" form="jr-evo-toggle-{{ $item->id }}"
-                                                    class="evo-ui-btn evo-ui-btn--sm">
+                                                    class="evo-ui-btn evo-ui-jreviews__icon-btn"
+                                                    title="{{ $item->active ? $t('btn_unpublish') : $t('btn_publish') }}"
+                                                    aria-label="{{ $item->active ? $t('btn_unpublish') : $t('btn_publish') }}">
                                                 @if ($item->active)
-                                                    @svg('tabler-eye-off', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-eye-off', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                                 @else
-                                                    @svg('tabler-check', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
+                                                    @svg('tabler-check', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                                 @endif
-                                                <span>{{ $item->active ? $t('btn_unpublish') : $t('btn_publish') }}</span>
                                             </button>
                                             <button type="submit" form="jr-evo-delete-{{ $item->id }}"
-                                                    class="evo-ui-btn evo-ui-btn--danger evo-ui-btn--sm"
+                                                    class="evo-ui-btn evo-ui-btn--danger evo-ui-jreviews__icon-btn"
+                                                    title="{{ $t('btn_delete') }}"
+                                                    aria-label="{{ $t('btn_delete') }}"
                                                     onclick="return confirm(@js($t('confirm_delete')))">
-                                                @svg('tabler-trash', '', ['width' => 14, 'height' => 14, 'aria-hidden' => 'true'])
-                                                <span>{{ $t('btn_delete') }}</span>
+                                                @svg('tabler-trash', '', ['width' => 16, 'height' => 16, 'aria-hidden' => 'true'])
                                             </button>
                                         </div>
                                     </td>
@@ -147,13 +166,13 @@
                 </div>
 
                 <div class="evo-ui-jreviews__bulk">
-                    <select name="action" class="evo-ui-select" required>
+                    <select name="action" class="evo-ui-jreviews__select" required>
                         <option value="">{{ $t('bulk_choose') }}</option>
                         <option value="publish">{{ $t('bulk_publish') }}</option>
                         <option value="unpublish">{{ $t('bulk_unpublish') }}</option>
                         <option value="delete">{{ $t('bulk_delete') }}</option>
                     </select>
-                    <button type="submit" class="evo-ui-btn"
+                    <button type="submit" class="evo-ui-btn evo-ui-btn--primary"
                             onclick="return confirm(@js($t('confirm_bulk')))">
                         {{ $t('bulk_apply') }}
                     </button>
