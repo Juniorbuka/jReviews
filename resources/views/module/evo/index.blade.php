@@ -187,7 +187,7 @@
     </div>
 
     @if ($items->hasPages())
-        <div class="evo-ui-jreviews__pagination">{{ $items->links() }}</div>
+        <div class="evo-ui-jreviews__pagination">{{ $items->links('jReviews::module.pagination') }}</div>
     @endif
 
     <script>

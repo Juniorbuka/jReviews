@@ -59,5 +59,14 @@
 .jr-resource-box a:hover { text-decoration: underline; }
 .jr-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .jr-muted { color: #6b7280; font-size: 12px; }
+.jr-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.jr-pager__info { font-size: 12.5px; color: #6b7280; font-weight: 500; }
+.jr-pager__list { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.jr-pager__item { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; color: #111827; text-decoration: none; font-size: 13px; font-weight: 600; }
+.jr-pager__item svg { width: 15px; height: 15px; flex: none; }
+a.jr-pager__item:hover { border-color: #2563eb; color: #2563eb; }
+.jr-pager__item.is-active { background: #2563eb; border-color: #2563eb; color: #fff; }
+.jr-pager__item.is-disabled { opacity: .4; cursor: default; }
+.jr-pager__dots { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 32px; color: #6b7280; font-size: 13px; }
 @media (max-width: 640px) { .jr-field-row { grid-template-columns: 1fr; } }
 </style>

@@ -5,7 +5,7 @@
         ? (float) $relrating
         : round(min(100.0, max(0.0, ($jrRating / $jrMax) * 100.0)), 2);
 @endphp
-<span class="jreviews-stars" aria-label="{{ number_format($jrRating, 1) }} / {{ $jrMax }}">
+<span class="jreviews-stars" role="img" aria-label="{{ number_format($jrRating, 1) }} / {{ $jrMax }}">
     <span class="jreviews-stars__base" aria-hidden="true">
         @for ($i = 1; $i <= $jrMax; $i++)
             @svg('tabler-star', 'jreviews-stars__svg', ['width' => 18, 'height' => 18])

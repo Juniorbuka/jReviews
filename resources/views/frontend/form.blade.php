@@ -36,8 +36,9 @@
         <span class="jreviews-form__label">{{ __('jReviews::frontend.label_rate') }} *</span>
         <div class="jreviews-star-picker" role="radiogroup" aria-label="{{ __('jReviews::frontend.label_rate') }}">
             @for ($i = 5; $i >= 1; $i--)
-                <input type="radio" id="jreviews-rate-{{ $jrRid }}-{{ $i }}" name="rate" value="{{ $i }}" @checked($i === 5)>
+                <input type="radio" id="jreviews-rate-{{ $jrRid }}-{{ $i }}" name="rate" value="{{ $i }}" aria-label="{{ $i }} / 5" @checked($i === 5)>
                 <label for="jreviews-rate-{{ $jrRid }}-{{ $i }}" title="{{ $i }} / 5">
+                    <span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">{{ $i }} / 5</span>
                     @svg('tabler-star-filled', 'jreviews-star-picker__svg', ['width' => 26, 'height' => 26, 'aria-hidden' => 'true'])
                 </label>
             @endfor

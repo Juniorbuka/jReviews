@@ -59,7 +59,16 @@
         .evo-ui-jreviews__select { appearance: none; -webkit-appearance: none; height: 36px; min-width: 190px; padding: 0 34px 0 12px; border: 1px solid var(--evo-ui-border); border-radius: var(--evo-ui-radius); background-color: var(--evo-ui-surface); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; color: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
         .evo-ui-jreviews__select:focus { outline: none; border-color: var(--evo-ui-primary); box-shadow: 0 0 0 3px rgba(56, 173, 190, .18); }
         .evo-ui-jreviews__empty { padding: 40px 20px; text-align: center; color: var(--evo-ui-muted); }
-        .evo-ui-jreviews__pagination { margin-top: 16px; overflow-x: auto; }
+        .evo-ui-jreviews__pagination { margin-top: 16px; }
+        .jr-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .jr-pager__info { font-size: 12.5px; color: var(--evo-ui-muted); font-weight: 500; }
+        .jr-pager__list { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .jr-pager__item { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 9px; border-radius: var(--evo-ui-radius); border: 1px solid var(--evo-ui-border); background: var(--evo-ui-surface); color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; transition: border-color .15s ease, background-color .15s ease; }
+        .jr-pager__item svg { width: 15px; height: 15px; flex: none; }
+        a.jr-pager__item:hover { border-color: var(--evo-ui-primary); color: var(--evo-ui-primary); }
+        .jr-pager__item.is-active { background: var(--evo-ui-primary); border-color: var(--evo-ui-primary); color: #fff; }
+        .jr-pager__item.is-disabled { opacity: .4; cursor: default; }
+        .jr-pager__dots { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 32px; color: var(--evo-ui-muted); font-size: 13px; }
         .evo-ui-jreviews__form-card { max-width: 820px; padding: 22px; background: var(--evo-ui-surface); border: 1px solid var(--evo-ui-border); border-radius: var(--evo-ui-radius); }
         .evo-ui-jreviews__field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .evo-ui-jreviews__field { margin-bottom: 16px; display: grid; gap: 6px; }

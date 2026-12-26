@@ -173,7 +173,7 @@
     </div>
 
     @if ($items->hasPages())
-        <div class="jr-pagination">{{ $items->links() }}</div>
+        <div class="jr-pagination">{{ $items->links('jReviews::module.pagination') }}</div>
     @endif
 </main>
 <script>
